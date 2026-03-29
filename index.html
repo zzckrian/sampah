@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prototype 3D Bank Sampah</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 30px;
+        }
+
+        .canvas-container {
+            position: relative;
+            background: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+            min-height: 500px;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .info-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .info-section {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .category-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .category-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            margin-right: 15px;
+            border: 2px solid #ddd;
+        }
+
+        .category-text {
+            flex: 1;
+        }
+
+        .category-text h4 {
+            font-size: 14px;
+            margin-bottom: 3px;
+            color: #333;
+        }
+
+        .category-text p {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .controls {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #764ba2;
+        }
+
+        .controls h3 {
+            color: #764ba2;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background: #667eea;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid #667eea;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏗️ Prototype 3D Bank Sampah</h1>
+            <p>Sistem Pemilahan Sampah Anorganik</p>
+        </div>
+
+        <div class="content">
+            <div class="canvas-container" id="canvas-container"></div>
+
+            <div class="info-panel">
+                <div class="info-section">
+                    <h3>📋 Kategori Sampah</h3>
+                    <div class="category-item">
+                        <div class="category-color" style="background-color: #FFD700;"></div>
+                        <div class="category-text">
+                            <h4>Plastik</h4>
+                            <p>Botol, kantong, tas plastik</p>
+                        </div>
+                    </div>
+                    <div class="category-item">
+                        <div class="category-color" style="background-color: #87CEEB;"></div>
+                        <div class="category-text">
+                            <h4>Kertas</h4>
+                            <p>Kardus, koran, kertas putih</p>
+                        </div>
+                    </div>
+                    <div class="category-item">
+                        <div class="category-color" style="background-color: #90EE90;"></div>
+                        <div class="category-text">
+                            <h4>Logam</h4>
+                            <p>Kaleng, besi, aluminium</p>
+                        </div>
+                    </div>
+                    <div class="category-item">
+                        <div class="category-color" style="background-color: #98D8C8;"></div>
+                        <div class="category-text">
+                            <h4>Kaca</h4>
+                            <p>Botol kaca, gelas, cermin</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <h3>🎮 Kontrol</h3>
+                    <div class="button-group">
+                        <button onclick="rotateBank()">🔄 Putar Tampilan</button>
+                        <button onclick="resetView()">↩️ Reset View</button>
+                        <button onclick="toggleAnimation()">▶️ Animate</button>
+                    </div>
+                    <div class="stats">
+                        <div class="stat-box">
+                            <div class="stat-value" id="stat-tong">4</div>
+                            <div class="stat-label">Tong</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" id="stat-kapasitas">100L</div>
+                            <div class="stat-label">Kapasitas</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        let scene, camera, renderer, bankGroup;
+        let isAnimating = false;
+        let rotationSpeed = 0.01;
+
+        function init() {
+            // Scene
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xf0f0f0);
+            scene.fog = new THREE.Fog(0xf0f0f0, 100, 500);
+
+            // Camera
+            const container = document.getElementById('canvas-container');
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+            camera.position.set(0, 3, 8);
+            camera.lookAt(0, 1, 0);
+
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(width, height);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFShadowShadowMap;
+            container.appendChild(renderer.domElement);
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(10, 20, 10);
+            directionalLight.castShadow = true;
+            directionalLight.shadow.mapSize.width = 2048;
+            directionalLight.shadow.mapSize.height = 2048;
+            directionalLight.shadow.camera.far = 50;
+            scene.add(directionalLight);
+
+            // Ground
+            const groundGeometry = new THREE.PlaneGeometry(20, 20);
+            const groundMaterial = new THREE.MeshLambertMaterial({ color: 0x90EE90 });
+            const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+            ground.rotation.x = -Math.PI / 2;
+            ground.receiveShadow = true;
+            scene.add(ground);
+
+            // Create Bank Sampah
+            bankGroup = new THREE.Group();
+            createBankSampah();
+            scene.add(bankGroup);
+
+            // Handle resize
+            window.addEventListener('resize', onWindowResize);
+
+            // Animation loop
+            animate();
+        }
+
+        function createBankSampah() {
+            // Kerangka (Frame)
+            createFrame();
+
+            // Atap (Roof)
+            createRoof();
+
+            // Tong-tong sampah
+            createBins();
+
+            // Labels
+            createLabels();
+        }
+
+        function createFrame() {
+            const frameColor = 0x2C3E50;
+            const frameMaterial = new THREE.MeshLambertMaterial({ color: frameColor });
+
+            // Vertical posts
+            const posts = [
+                { x: -1.5, z: -1 },
+                { x: 1.5, z: -1 },
+                { x: -1.5, z: 1 },
+                { x: 1.5, z: 1 }
+            ];
+
+            posts.forEach(pos => {
+                const postGeometry = new THREE.BoxGeometry(0.1, 3, 0.1);
+                const post = new THREE.Mesh(postGeometry, frameMaterial);
+                post.position.set(pos.x, 1.5, pos.z);
+                post.castShadow = true;
+                bankGroup.add(post);
+            });
+
+            // Horizontal beams
+            const beamMaterial = new THREE.MeshLambertMaterial({ color: frameColor });
+
+            // Top beams
+            const topBeamX = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.08, 0.1), beamMaterial);
+            topBeamX.position.set(0, 3, 0);
+            topBeamX.castShadow = true;
+            bankGroup.add(topBeamX);
+
+            const topBeamZ = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.08, 2.2), beamMaterial);
+            topBeamZ.position.set(0, 3, 0);
+            topBeamZ.castShadow = true;
+            bankGroup.add(topBeamZ);
+        }
+
+        function createRoof() {
+            const roofMaterial = new THREE.MeshLambertMaterial({ color: 0xFF6B6B });
+
+            // Roof shape (corrugated metal effect)
+            const roofGeometry = new THREE.BoxGeometry(3.4, 0.15, 2.4);
+            const roof = new THREE.Mesh(roofGeometry, roofMaterial);
+            roof.position.y = 3.15;
+            roof.castShadow = true;
+            bankGroup.add(roof);
+
+            // Roof edge detail
+            const roofEdgeGeometry = new THREE.BoxGeometry(3.6, 0.08, 0.2);
+            const roofEdge = new THREE.Mesh(roofEdgeGeometry, roofMaterial);
+            roofEdge.position.set(0, 3.2, 1.3);
+            roofEdge.castShadow = true;
+            bankGroup.add(roofEdge);
+        }
+
+        function createBins() {
+            const bins = [
+                { name: 'Plastik', x: -1.2, z: -0.5, color: 0xFFD700 },
+                { name: 'Kertas', x: 0.2, z: -0.5, color: 0x87CEEB },
+                { name: 'Logam', x: -1.2, z: 0.7, color: 0x90EE90 },
+                { name: 'Kaca', x: 0.2, z: 0.7, color: 0x98D8C8 }
+            ];
+
+            bins.forEach(bin => {
+                createBin(bin.x, bin.z, bin.color, bin.name);
+            });
+        }
+
+        function createBin(x, z, color, label) {
+            const binGroup = new THREE.Group();
+
+            // Tong body (cylinder)
+            const cylinderGeometry = new THREE.CylinderGeometry(0.35, 0.35, 0.8, 32);
+            const cylinderMaterial = new THREE.MeshLambertMaterial({ color: color });
+            const cylinder = new THREE.Mesh(cylinderGeometry, cylinderMaterial);
+            cylinder.position.y = 0.4;
+            cylinder.castShadow = true;
+            cylinder.receiveShadow = true;
+            binGroup.add(cylinder);
+
+            // Tong lid (top)
+            const lidGeometry = new THREE.CylinderGeometry(0.38, 0.35, 0.1, 32);
+            const lidMaterial = new THREE.MeshLambertMaterial({ color: color, emissive: 0x222222 });
+            const lid = new THREE.Mesh(lidGeometry, lidMaterial);
+            lid.position.y = 1.0;
+            lid.castShadow = true;
+            binGroup.add(lid);
+
+            // Tong ring (decorative)
+            const ringGeometry = new THREE.TorusGeometry(0.36, 0.05, 8, 32);
+            const ringMaterial = new THREE.MeshLambertMaterial({ color: 0x333333 });
+            const ring = new THREE.Mesh(ringGeometry, ringMaterial);
+            ring.rotation.x = Math.PI / 2;
+            ring.position.y = 0.5;
+            ring.castShadow = true;
+            binGroup.add(ring);
+
+            // Tong base
+            const baseGeometry = new THREE.CylinderGeometry(0.38, 0.38, 0.1, 32);
+            const baseMaterial = new THREE.MeshLambertMaterial({ color: 0x444444 });
+            const base = new THREE.Mesh(baseGeometry, baseMaterial);
+            base.position.y = 0.05;
+            base.castShadow = true;
+            binGroup.add(base);
+
+            binGroup.position.set(x, 0, z);
+            bankGroup.add(binGroup);
+
+            // Store label for reference
+            binGroup.userData = { label: label, color: color };
+        }
+
+        function createLabels() {
+            // Create canvas texture for labels
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 128;
+            const ctx = canvas.getContext('2d');
+
+            const labels = ['Plastik', 'Kertas', 'Logam', 'Kaca'];
+            const positions = [
+                { x: -1.2, z: -0.5 },
+                { x: 0.2, z: -0.5 },
+                { x: -1.2, z: 0.7 },
+                { x: 0.2, z: 0.7 }
+            ];
+
+            positions.forEach((pos, idx) => {
+                // Reset canvas
+                ctx.fillStyle = 'white';
+                ctx.fillRect(0, 0, 256, 128);
+                ctx.fillStyle = '#333333';
+                ctx.font = 'bold 48px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(labels[idx], 128, 64);
+
+                const texture = new THREE.CanvasTexture(canvas);
+                const material = new THREE.MeshLambertMaterial({ map: texture });
+                const geometry = new THREE.PlaneGeometry(0.8, 0.4);
+                const label = new THREE.Mesh(geometry, material);
+                label.position.set(pos.x, 1.6, pos.z - 0.4);
+                label.rotation.y = Math.PI / 8;
+                bankGroup.add(label);
+            });
+        }
+
+        function createWaste() {
+            // Random sampah di dalam tong
+            const wasteTypes = [
+                { geometry: new THREE.BoxGeometry(0.1, 0.1, 0.1), color: 0xFFD700 },
+                { geometry: new THREE.BoxGeometry(0.08, 0.15, 0.08), color: 0x87CEEB },
+                { geometry: new THREE.CylinderGeometry(0.08, 0.08, 0.1, 8), color: 0x90EE90 },
+                { geometry: new THREE.BoxGeometry(0.06, 0.12, 0.06), color: 0x98D8C8 }
+            ];
+
+            // Add waste items
+            for (let i = 0; i < 12; i++) {
+                const waste = wasteTypes[Math.floor(Math.random() * wasteTypes.length)];
+                const material = new THREE.MeshLambertMaterial({ color: waste.color });
+                const mesh = new THREE.Mesh(waste.geometry, material);
+
+                const binIdx = Math.floor(i / 3);
+                const binPositions = [
+                    { x: -1.2, z: -0.5 },
+                    { x: 0.2, z: -0.5 },
+                    { x: -1.2, z: 0.7 },
+                    { x: 0.2, z: 0.7 }
+                ];
+
+                const binPos = binPositions[binIdx];
+                mesh.position.set(
+                    binPos.x + (Math.random() - 0.5) * 0.3,
+                    0.2 + (i % 3) * 0.25,
+                    binPos.z + (Math.random() - 0.5) * 0.3
+                );
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+                bankGroup.add(mesh);
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            if (isAnimating) {
+                bankGroup.rotation.y += rotationSpeed;
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        function rotateBank() {
+            bankGroup.rotation.y += Math.PI / 2;
+        }
+
+        function resetView() {
+            bankGroup.rotation.set(0, 0, 0);
+            camera.position.set(0, 3, 8);
+            isAnimating = false;
+        }
+
+        function toggleAnimation() {
+            isAnimating = !isAnimating;
+        }
+
+        function onWindowResize() {
+            const container = document.getElementById('canvas-container');
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix();
+            renderer.setSize(width, height);
+        }
+
+        // Initialize
+        window.addEventListener('load', () => {
+            init();
+            createWaste();
+        });
+    </script>
+</body>
+</html>
